@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Home - Social Platform{% endblock %}
+
+{% block content %}
+  <div class="text-center">
+    <h1>Welcome to SocialPlatform</h1>
+    {% if user.is_authenticated %}
+      <p>You are logged in as <strong>{{ user.username }}</strong>.</p>
+      <p><a href="{% url 'profile' user.username %}" class="btn btn-primary">View Profile</a></p>
+    {% else %}
+      <p>Please <a href="{% url 'login' %}">log in</a> or <a href="{% url 'register' %}">register</a> to continue.</p>
+    {% endif %}
+  </div>
+{% endblock %}

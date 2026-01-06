@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+
+{% block title %}
+Profile - {{ user_obj.username }}
+{% endblock %}
+
+{% block content %}
+
+<div class="row">
+  <div class="col-md-4">
+    <div class="card mb-3">
+      {% if user_obj.profile.cover_photo %}
+        <img src="{{ user_obj.profile.cover_photo.url }}" class="card-img-top" alt="Cover photo">
+      {% endif %}
+      <div class="card-body text-center">
+        {% if user_obj.profile.profile_picture %}
+          <img src="{{ user_obj.profile.profile_picture.url }}" class="rounded-circle mb-3" width="100" height="100">
+        {% endif %}
+        <h4>{{ user_obj.username }}</h4>
+        {% if user_obj.profile.is_private %}
+  <span class="badge bg-secondary">Private Account </span>
+{% else %}
+  <span class="badge bg-success">Public Account </span>
+{% endif %}
+
+        
+        {% if user_obj.profile.location %}
+          <p class="text-muted">{{ user_obj.profile.location }}</p>
+        {% endif %}
+        {% if user_obj.profile.website %}
+          <p><a href="{{ user_obj.profile.website }}" target="_blank">{{ user_obj.profile.website }}</a></p>
+        {% endif %}
+
+        <!-- Friend / Follow actions -->
+        {% if not is_own_profile %}
+          <div class="mt-3">
+            <!-- Follow / Unfollow -->
+            <form method="POST" action="{% url 'toggle_follow_user' user_obj.username %}" class="d-inline">
+              {% csrf_token %}
+              {% if is_following %}
+                <button type="submit" class="btn btn-sm btn-outline-danger">Unfollow</button>
+              {% else %}
+                <button type="submit" class="btn btn-sm btn-outline-primary">Follow</button>
+              {% endif %}
+            </form>
+
+            <!-- Friend request -->
+            {% if has_sent_request %}
+              <span class="badge bg-secondary ms-2">Request Sent</span>
+            {% elif has_received_request %}
+              <a href="{% url 'friend_requests' %}" class="btn btn-sm btn-success ms-2">
+                Respond to Request
+              </a>
+            {% else %}
+              <a href="{% url 'send_friend_request' user_obj.username %}" class="btn btn-sm btn-outline-success ms-2">
+                Add Friend
+              </a>
+            {% endif %}
+          </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="card mb-3">
+      <div class="card-body">
+        <h5>About</h5>
+        <p>{{ user_obj.profile.bio|default:"No bio yet." }}</p>
+        <a href="{% url 'friends_list' user_obj.username %}">View Friends</a>
+      </div>
+    </div>
+  </div>
+
+  {% if is_own_profile %}
+  <div class="col-md-8">
+    <h3>Edit Profile</h3>
+    <form method="POST" enctype="multipart/form-data">
+      {% csrf_token %}
+      <h5>Account Info</h5>
+      {{ u_form.as_p }}
+
+      <h5>Profile Info</h5>
+      {{ p_form.as_p }}
+
+      <button type="submit" class="btn btn-success mt-2">Save Changes</button>
+    </form>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

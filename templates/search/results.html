@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Search Results{% endblock %}
+
+{% block content %}
+<h2>Search results for "{{ query }}"</h2>
+<hr>
+
+<h4>Users</h4>
+{% if users %}
+  <ul class="list-group mb-4">
+    {% for u in users %}
+      <li class="list-group-item">
+        <a href="{% url 'profile' u.username %}">{{ u.username }}</a>
+      </li>
+    {% endfor %}
+  </ul>
+{% else %}
+  <p class="text-muted">No users found.</p>
+{% endif %}
+
+<h4>Posts</h4>
+{% if posts %}
+  {% for post in posts %}
+    <div class="card mb-3">
+      <div class="card-body">
+        <strong>
+          <a href="{% url 'profile' post.author.username %}">
+            {{ post.author.username }}
+          </a>
+        </strong>
+        <p class="mt-2">{{ post.content|truncatewords:30 }}</p>
+        <a href="{% url 'post_detail' post.id %}">View post</a>
+      </div>
+    </div>
+  {% endfor %}
+{% else %}
+  <p class="text-muted">No posts found.</p>
+{% endif %}
+{% endblock %}

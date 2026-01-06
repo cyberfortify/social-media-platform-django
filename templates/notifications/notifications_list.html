@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Notifications{% endblock %}
+
+{% block content %}
+<h2>Notifications</h2>
+<hr>
+{% if notifications %}
+  <ul class="list-group">
+    {% for n in notifications %}
+      <li class="list-group-item {% if not n.is_read %}fw-bold{% endif %}">
+        {% if n.notification_type == "like" %}
+          👍 {{ n.actor.username }} liked your
+          {% if n.post %}
+            <a href="{% url 'post_detail' n.post.id %}">post</a>
+          {% else %}
+            post
+          {% endif %}
+        {% elif n.notification_type == "comment" %}
+          💬 {{ n.actor.username }} commented on your
+          {% if n.post %}
+            <a href="{% url 'post_detail' n.post.id %}">post</a>
+          {% else %}
+            post
+          {% endif %}
+        {% elif n.notification_type == "friend_request" %}
+          👥 {{ n.actor.username }} sent you a <a href="{% url 'friend_requests' %}">friend request</a>
+        {% elif n.notification_type == "follow" %}
+          ➕ {{ n.actor.username }} started following you
+        {% endif %}
+        <span class="text-muted" style="font-size: 0.8rem;">
+          · {{ n.created_at|date:"M d, Y H:i" }}
+        </span>
+      </li>
+    {% endfor %}
+  </ul>
+{% else %}
+  <p class="text-muted">No notifications.</p>
+{% endif %}
+{% endblock %}
